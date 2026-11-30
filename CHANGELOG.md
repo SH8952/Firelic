@@ -1,3 +1,11 @@
+## 2026-11-30 (추가137) — 한국어 전용 페이지 404 증가 원인(HTTP Link 헤더 hreflang) 차단
+
+- 배경: 서치 콘솔(11-27 업데이트) 404가 25→32건으로 계속 증가. 대상은 한국어 전용 페이지의 en/ja/es·언어 없는 주소. 페이지 HTML의 hreflang은 추가67(10-24)에서 ko만 출력하도록 고쳤으나, next-intl 미들웨어가 HTTP 응답 헤더 `Link: rel="alternate"`로 en·ja·es·x-default 주소를 자동 출력하고 있어 구글이 존재하지 않는 주소를 계속 발견.
+- 변경: `src/i18n/routing.ts`에 `alternateLinks: false` 추가(헤더 hreflang만 끔). 페이지 HTML의 hreflang(`languageAlternates`)과 사이트맵은 그대로.
+- 검증(localhost:3111): 한국어 전용 페이지 3곳 `Link` 헤더 0건·HTML hreflang ko만, 4개 언어 페이지는 HTML hreflang en·ko·ja·es 유지, `/`→/en, `/guides/…`→/en/… 리디렉션 정상, 타입체크 통과.
+- 영향: x-default는 헤더로만 출력되던 것이라 사라짐(리디렉션 주소를 가리키던 값이라 손실 미미).
+- 백업: `_backups/firelic-alternatelinks_*`. 기존 404는 구글 재크롤링 후 감소 예상(다음 업데이트에서 확인).
+
 ## 2026-11-26 (추가136) — 서치 콘솔 기반 순위 개선 3차(일본어·스페인어 한 번에): 유형별 계산기 보강 + 가이드 제목·설명 개선
 
 - 배경: 한국어(추가134)·영어(추가135) 푸시 완료 후 나머지 두 언어를 한 번에 진행. 사용자 지침: 언어마다 틀이 같아 보이지 않도록 형태·위치를 다르게, 각 언어다운 표현으로.
