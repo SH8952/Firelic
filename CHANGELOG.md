@@ -1,3 +1,12 @@
+## 2026-12-01 — 개발자 전용 모바일(DEV) 전환 버튼 + 푸터를 ExifLens 형식(2단·언어 링크)으로 통일
+- 요청: exiflens에 만든 로컬 전용 PC/모바일 전환 버튼을 firelic에도 적용, 푸터는 exifnd.com과 같은 형식으로.
+- 변경 1 — 개발자 전용 버튼(`src/components/dev-viewport-toggle.tsx` 신규): 푸터 방문자 카운터 오른쪽 `모바일 (DEV)`. 누르면 현재 주소를 갤럭시 S24 울트라 크기(412×915) iframe 으로 열어 실제 모바일 폭의 반응형 규칙을 확인, `PC (Esc)`/Esc 로 복귀. `NODE_ENV !== "development"` 면 null 이라 배포본에는 버튼·코드가 없음(배포 빌드 정적 파일에서 해당 문자열 0건 확인). iframe 안에서는 버튼 숨김. 색상은 firelic 의 `--color-*` 변수 방식으로 맞춤.
+- 변경 2 — 푸터 형식 통일(`SiteFooter.tsx`): 1열 = 저작권·방문자 카운터(+DEV 버튼), 2열 = 언어 링크(지구본 아이콘, 현재 언어 제외, 일반 `<a href="/언어">`)·메뉴 링크. 언어 링크는 크롤러가 다른 언어 홈으로 갈 수 있게 하는 링크이며 모든 언어 홈은 항상 존재. 메뉴 링크 구성·홈 전용 공유 버튼·RSS는 기존 그대로.
+- 문구: `messages/{ko,en,ja,es}.json 의 nav` 에 `languages`(언어 링크 영역 접근성 라벨) 1줄 추가.
+- 검증(클라우드): tsc·eslint 0 오류, 배포 빌드·`next start` 에서 푸터 언어 링크 정상·DEV 버튼 없음, 개발 모드(Playwright)에서 버튼 표시·iframe 폭 412·iframe 안 버튼 숨김·Esc 복귀·페이지 오류 0.
+- 부작용: 푸터가 한 줄에서 두 줄로 바뀜(높이 약간 증가). 롤백: `git revert <이번 커밋>`.
+- 백업: `_backups/dev-viewport-footer_20261201_043123`.
+
 ## 2026-11-30 (추가137) — 한국어 전용 페이지 404 증가 원인(HTTP Link 헤더 hreflang) 차단
 
 - 배경: 서치 콘솔(11-27 업데이트) 404가 25→32건으로 계속 증가. 대상은 한국어 전용 페이지의 en/ja/es·언어 없는 주소. 페이지 HTML의 hreflang은 추가67(10-24)에서 ko만 출력하도록 고쳤으나, next-intl 미들웨어가 HTTP 응답 헤더 `Link: rel="alternate"`로 en·ja·es·x-default 주소를 자동 출력하고 있어 구글이 존재하지 않는 주소를 계속 발견.
