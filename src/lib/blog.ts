@@ -9,6 +9,30 @@ import * as runtime from "react/jsx-runtime";
 import type { ComponentType } from "react";
 
 /**
+ * 표 칸 안의 짧은 글(16자 이하)은 공백을 줄바꿈 없는 공백으로 바꿔, "1억 / 8,000만 / 원"처럼
+ * 숫자와 단위 사이에서 줄이 끊기지 않게 한다. 긴 문장 칸은 그대로 자연스럽게 줄바꿈된다.
+ */
+type HNode = { type: string; tagName?: string; value?: string; children?: HNode[] };
+function cellText(n: HNode): string {
+  if (n.type === "text") return n.value ?? "";
+  return (n.children ?? []).map(cellText).join("");
+}
+function nbspText(n: HNode) {
+  if (n.type === "text" && n.value) n.value = n.value.replace(/ /g, "\u00a0");
+  n.children?.forEach(nbspText);
+}
+function walkCells(n: HNode) {
+  if (n.type === "element" && (n.tagName === "td" || n.tagName === "th")) {
+    if (cellText(n).trim().length <= 16) nbspText(n);
+    return;
+  }
+  n.children?.forEach(walkCells);
+}
+function rehypeTableNoBreak() {
+  return (tree: HNode) => walkCells(tree);
+}
+
+/**
  * 블로그(한국어 전용, /ko/blog) — 가상 인물의 상황을 따라가며 정보를 전하는 글.
  * 글 파일: content/blog/ko/<slug>.mdx
  *
@@ -86,7 +110,7 @@ export async function compileBlogPost(
     ...runtime,
     // singleTilde:false — "~" 범위 표기가 취소선으로 바뀌는 문제 방지(guides.ts와 동일).
     remarkPlugins: [[remarkGfm, { singleTilde: false }]],
-    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
+    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings, rehypeTableNoBreak],
   });
   return {
     Content: Content as ComponentType<{ components?: Record<string, ComponentType> }>,

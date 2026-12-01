@@ -9,6 +9,15 @@ import { breadcrumbJsonLd, languageAlternates, ogImages } from "@/lib/seo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
 
+/** 블로그 표: 가로로 넘치면 이 상자 안에서만 스크롤되고, 넓은 화면에서는 본문 폭 전체로 고르게 펼쳐진다. */
+function BlogTable(props: React.ComponentProps<"table">) {
+  return (
+    <div className="my-6 overflow-x-auto rounded-lg border border-[var(--color-border)]">
+      <table {...props} className="!my-0 w-full min-w-full" />
+    </div>
+  );
+}
+
 // 예약 공개: 날짜가 지나면 1시간 안에 나타난다. 아직 공개 전이면 404.
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -79,8 +88,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
         <ShareButton title={meta.title} text={meta.description} url={`${SITE_URL}/${locale}/blog/${slug}`} />
       </div>
 
-      <div className="prose prose-neutral dark:prose-invert mt-6 max-w-none text-sm leading-relaxed text-[var(--color-text-primary)] prose-headings:tracking-tight prose-headings:scroll-mt-6 prose-a:text-[var(--color-primary)] prose-p:leading-8 prose-li:leading-7 prose-h2:mt-10 prose-h3:mt-8 prose-blockquote:border-[var(--color-primary)]/60 prose-blockquote:not-italic">
-        <Content components={guideTools} />
+      <div className="prose prose-neutral dark:prose-invert mt-6 max-w-none text-sm leading-relaxed text-[var(--color-text-primary)] prose-headings:tracking-tight prose-headings:scroll-mt-6 prose-a:text-[var(--color-primary)] prose-p:leading-8 prose-li:leading-7 prose-h2:mt-10 prose-h3:mt-8 prose-blockquote:border-[var(--color-primary)]/60 prose-blockquote:not-italic [&_table]:text-[13px] [&_th]:break-keep [&_td]:break-keep [&_thead_th]:bg-[var(--color-surface)] [&_thead_th]:px-3 [&_thead_th]:py-2.5 [&_thead_th]:text-[var(--color-text-primary)] [&_thead]:border-b-2 [&_thead]:border-[var(--color-primary)]/50 [&_tbody_td]:px-3 [&_tbody_td]:py-2 [&_tbody_td]:tabular-nums [&_tbody_tr]:border-[var(--color-border)] [&_tbody_tr:nth-child(even)]:bg-[var(--color-surface)]/70 [&_td_strong]:text-[var(--color-primary)]">
+        <Content components={{ ...guideTools, table: BlogTable }} />
       </div>
 
       {related.length > 0 ? (
