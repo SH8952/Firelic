@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (locale !== "ko") return {};
   return toolMetadata(
     "/tools",
-    "재무 계산 도구 모음: 비상금·저축 목표·복리·퇴직금",
-    "FIRE를 준비하는 과정에서 자주 막히는 네 가지 계산, 비상금 목표, 목표 금액 역산, 복리, 퇴직금을 각각 다른 방식으로 풀어 주는 무료 계산 도구 모음입니다.",
+    "재무 계산 도구 모음: 비상금·저축 목표·복리·퇴직금·대출 이자",
+    "FIRE를 준비하는 과정에서 자주 막히는 다섯 가지 계산, 비상금 목표, 목표 금액 역산, 복리, 퇴직금, 대출 이자를 각각 다른 방식으로 풀어 주는 무료 계산 도구 모음입니다.",
   );
 }
 
@@ -47,6 +47,12 @@ const TOOLS = [
     when: "퇴사나 이직을 앞두고 받을 돈을 미리 알고 싶을 때",
     how: "평균임금 계산을 단계별로 보여 주고, 받은 뒤의 활용 차이도 비교합니다.",
   },
+  {
+    href: "/ko/tools/loan-interest",
+    name: "대출 이자 계산기",
+    when: "빌린 돈의 이자가 갚는 방식에 따라 얼마나 달라지는지 알고 싶을 때",
+    how: "세 가지 상환 방식을 나란히 비교하고, 더 갚을지 투자할지도 계산합니다.",
+  },
 ];
 
 export default async function ToolsHubPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -65,7 +71,7 @@ export default async function ToolsHubPage({ params }: { params: Promise<{ local
       <BackLink href="/ko" label={tBack("home")} />
       <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">재무 계산 도구 모음</h1>
       <p className="mt-3 text-sm leading-7 text-[var(--color-text-secondary)]">
-        FIRE 계산기는 은퇴 시점이라는 큰 그림을 보여 주지만, 그 길에는 작은 질문이 많습니다. 비상금은 얼마나 두어야 하는지, 목표를 위해 매달 얼마를 모아야 하는지, 시간이 정말 내 편인지, 퇴사할 때 받는 돈은 얼마인지. 이 도구들은 그 질문 하나씩에 답하도록 만들었습니다.
+        FIRE 계산기는 은퇴 시점이라는 큰 그림을 보여 주지만, 그 길에는 작은 질문이 많습니다. 비상금은 얼마나 두어야 하는지, 목표를 위해 매달 얼마를 모아야 하는지, 시간이 정말 내 편인지, 퇴사할 때 받는 돈은 얼마인지, 빌린 돈의 이자는 갚는 방식에 따라 얼마나 달라지는지. 이 도구들은 그 질문 하나씩에 답하도록 만들었습니다.
       </p>
       <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
         {TOOLS.map((t) => (

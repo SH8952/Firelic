@@ -32,6 +32,12 @@ const KO_LIFE_TOOLS = [
     when: "퇴사나 이직을 앞두고 받을 돈을 미리 알고 싶을 때",
     how: "평균임금 계산을 단계별로 보여 주고, 받은 뒤의 활용 차이도 비교합니다.",
   },
+  {
+    href: "/ko/tools/loan-interest",
+    name: "대출 이자 계산기",
+    when: "빌린 돈의 이자가 갚는 방식에 따라 얼마나 달라지는지 알고 싶을 때",
+    how: "세 가지 상환 방식을 나란히 비교하고, 더 갚을지 투자할지도 계산합니다.",
+  },
 ];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
