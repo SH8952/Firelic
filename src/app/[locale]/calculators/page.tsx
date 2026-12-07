@@ -38,6 +38,12 @@ const KO_LIFE_TOOLS = [
     when: "빌린 돈의 이자가 갚는 방식에 따라 얼마나 달라지는지 알고 싶을 때",
     how: "세 가지 상환 방식을 나란히 비교하고, 더 갚을지 투자할지도 계산합니다.",
   },
+  {
+    href: "/ko/tools/savings-interest",
+    name: "적금 이자 계산기",
+    when: "적금 금리가 실제로는 얼마를 벌어 주는지 알고 싶을 때",
+    how: "세후 만기금과 예금 환산 금리를 보여 주고, 적금을 겹쳐 넣는 경우의 만기 흐름도 확인합니다.",
+  },
 ];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
