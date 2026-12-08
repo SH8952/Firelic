@@ -95,7 +95,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 재무 계산 도구(한국어 전용): 도구 7종(목록은 /calculators). 새 도구는 공개일을 lastModified 로 쓴다.
+  // 재무 계산 도구(한국어 전용): 도구 8종(목록은 /calculators). 새 도구는 공개일을 lastModified 로 쓴다.
   const KO_TOOL_PATHS: [string, string][] = [
     ["/tools/emergency-fund", "2026-11-23"],
     ["/tools/monthly-saving-goal", "2026-11-23"],
@@ -104,6 +104,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/tools/loan-interest", "2026-12-07"],
     ["/tools/savings-interest", "2026-12-07"],
     ["/tools/dividend-income", "2026-12-07"],
+    ["/tools/dsr-calculator", "2026-12-08"],
   ];
   for (const [path, lastmod] of KO_TOOL_PATHS) {
     entries.push({

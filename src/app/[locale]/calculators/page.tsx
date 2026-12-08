@@ -50,6 +50,12 @@ const KO_LIFE_TOOLS = [
     when: "월 배당 목표를 정해 두고 필요한 원금이 얼마인지 알고 싶을 때",
     how: "목표 배당에서 필요 원금을 거꾸로 구하고, 수익률별 비교와 재투자 도달 기간까지 보여 줍니다.",
   },
+  {
+    href: "/ko/tools/dsr-calculator",
+    name: "DSR 계산기",
+    when: "대출을 받기 전에 내 소득으로 얼마까지 가능한지 알고 싶을 때",
+    how: "스트레스 금리를 반영한 최대 대출 금액과 기존 대출의 영향, DTI 참고값을 보여 줍니다.",
+  },
 ];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
