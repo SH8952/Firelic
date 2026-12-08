@@ -112,10 +112,18 @@ export function earnedTaxCredit(tax: number, salary: number): number {
   return Math.min(raw, cap);
 }
 
-/** 국민연금 4.5%(월 기준소득 상한 637만 원) + 건강·장기요양 약 3.95% + 고용 0.9% 추정 */
+/**
+ * 2026년 근로자 부담 4대보험료 추정(연액, 원).
+ * 국민연금 4.75%(기준소득월액 1~6월 40만~637만 원, 7~12월 41만~659만 원) + 건강보험 3.595%
+ * + 장기요양(건강보험료의 13.14%) + 고용보험 0.9%. 월급이 매달 같다고 가정한다.
+ * 월급 실수령액 계산기(`src/lib/payroll.ts`)의 요율과 같은 값이다. 요율이 바뀌면 두 곳을 함께 고친다.
+ */
 export function estimateInsurance(salary: number): number {
-  const pensionBase = Math.min(salary, 637 * MAN * 12);
-  return Math.round(pensionBase * 0.045 + salary * 0.0395 + salary * 0.009);
+  const monthly = salary / 12;
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const pensionBase = clamp(monthly, 40 * MAN, 637 * MAN) * 6 + clamp(monthly, 41 * MAN, 659 * MAN) * 6;
+  const health = salary * 0.03595;
+  return Math.round(pensionBase * 0.0475 + health + health * 0.1314 + salary * 0.009);
 }
 
 export function cardDeductionOf(
