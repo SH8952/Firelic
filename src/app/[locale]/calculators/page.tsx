@@ -44,6 +44,12 @@ const KO_LIFE_TOOLS = [
     when: "적금 금리가 실제로는 얼마를 벌어 주는지 알고 싶을 때",
     how: "세후 만기금과 예금 환산 금리를 보여 주고, 적금을 겹쳐 넣는 경우의 만기 흐름도 확인합니다.",
   },
+  {
+    href: "/ko/tools/dividend-income",
+    name: "배당금 계산기",
+    when: "월 배당 목표를 정해 두고 필요한 원금이 얼마인지 알고 싶을 때",
+    how: "목표 배당에서 필요 원금을 거꾸로 구하고, 수익률별 비교와 재투자 도달 기간까지 보여 줍니다.",
+  },
 ];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
