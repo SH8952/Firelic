@@ -56,6 +56,12 @@ const KO_LIFE_TOOLS = [
     when: "대출을 받기 전에 내 소득으로 얼마까지 가능한지 알고 싶을 때",
     how: "스트레스 금리를 반영한 최대 대출 금액과 기존 대출의 영향, DTI 참고값을 보여 줍니다.",
   },
+  {
+    href: "/ko/tools/net-salary",
+    name: "월급 실수령액 계산기",
+    when: "연봉이나 월급에서 4대보험과 세금을 뺀 실제 입금액이 궁금할 때",
+    how: "급여명세서 형태로 공제 내역을 보여 주고, 저축률별 FIRE 도달 기간까지 이어서 계산합니다.",
+  },
 ];
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
