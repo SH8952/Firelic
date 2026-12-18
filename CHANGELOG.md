@@ -1,3 +1,11 @@
+## 2026-12-18 (추가146) — 크롤링됨-미색인 가이드 4편에 관련 글·도구 내부 링크 보강
+
+- 배경: GSC 크롤링됨-미색인 콘텐츠 후보 4편을 점검한 결과 기술 결함은 없었고(200·자기 canonical·index,follow), ja·en 가이드는 내부 링크가 0개, ko 25배 글은 가이드 링크 1개뿐이었음.
+- 변경(mdx 4개): ko `fire-number-25x-rule-explained`(관련 가이드 3 + 배당금 계산기), ja `purpose-and-mental-health-after-fire`(관련 가이드 4), en `sequence-of-returns-risk`(관련 가이드 4), ko `salary-account-split-system`(다음 단계에 월급 실수령액·비상금·적금 이자 계산기 링크). 각 파일 `updatedAt`을 2026-12-18로 갱신. 코드·계산 로직 변경 없음.
+- 검증: 링크 대상 15개 모두 localhost에서 200, 4편 모두 200 렌더링, en 새 단락 노출 확인.
+- 부작용: 없음(본문 단락 추가만). 롤백: `git revert`.
+- 백업: `_backups/pre-guide-links_20261218_165731`.
+
 ## 2026-12-08 (추가145) — 연말정산 환급 계산기의 4대보험 추정을 2026년 요율로 갱신
 
 - 배경: 추가144에서 2026년 요율을 정리하다 `yearEndTax.ts`의 `estimateInsurance`가 이전 요율(국민연금 4.5%·상한 637만 원, 건강·장기요양 약 3.95%)을 쓰는 것을 발견. 사용자가 갱신을 요청.
