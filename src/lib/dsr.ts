@@ -14,8 +14,9 @@ export const LIMIT_OPTIONS = [
 
 export const STRESS_OPTIONS = [
   { key: "none", label: "적용 안 함", rate: 0 },
-  { key: "half", label: "0.75%", rate: 0.75 },
-  { key: "full", label: "1.5%", rate: 1.5 },
+  { key: "half", label: "0.75% (비수도권 주담대 특례)", rate: 0.75 },
+  { key: "full", label: "1.5% (그 밖의 대출 하한)", rate: 1.5 },
+  { key: "metro", label: "3.0% (수도권·규제지역 주담대)", rate: 3 },
   { key: "custom", label: "직접 입력", rate: null },
 ] as const;
 

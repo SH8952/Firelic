@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { readSharedParams, parseBoundedNumber, parseNumberChoice } from "@/lib/shared-params";
 import { NumField } from "./NumField";
-import { calcPayroll, monthsToFire, PAYROLL_RATES } from "@/lib/payroll";
+import { calcPayroll, monthsToFire, payrollRatesFor, PAYROLL_RATES, PAYROLL_RATES_2027 } from "@/lib/payroll";
 
 const MAN = 10000;
 const SAVE_CHIPS = [10, 20, 30, 50];
@@ -35,6 +35,13 @@ export function NetSalaryTool() {
   const [assets, setAssets] = useState(0);
   const [returnPct, setReturnPct] = useState(5);
   const [withdrawPct, setWithdrawPct] = useState(4);
+  // 4대보험 요율 연도: 기본은 2026년이고, 2027-01-01 이후 접속하면 자동으로 2027년 요율을 쓴다(직접 바꿀 수도 있음).
+  const [rateYear, setRateYear] = useState<2026 | 2027>(2026);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (payrollRatesFor(new Date()).year === 2027) setRateYear(2027);
+  }, []);
+  const rates = rateYear === 2027 ? PAYROLL_RATES_2027 : PAYROLL_RATES;
 
   // 글 속 사례 링크(?m=0&v=5000&f=20&h=1&c=0)로 열면 입력값을 채운다. 범위를 벗어난 값은 무시한다.
   useEffect(() => {
@@ -56,7 +63,7 @@ export function NetSalaryTool() {
 
   const monthlyGross = Math.round((mode === "year" ? amount / 12 : amount) * MAN);
   const nonTaxable = Math.min(meal, 20) * MAN;
-  const calc = (g: number) => calcPayroll({ monthlyGross: g, monthlyNonTaxable: nonTaxable, headcount, children });
+  const calc = (g: number) => calcPayroll({ monthlyGross: g, monthlyNonTaxable: nonTaxable, headcount, children, rates });
   const r = calc(monthlyGross);
   const annualGrossMan = (monthlyGross * 12) / MAN;
 
@@ -99,11 +106,25 @@ export function NetSalaryTool() {
             </button>
           ))}
         </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-[var(--color-text-secondary)]">4대보험 요율</span>
+          {([2026, 2027] as const).map((y) => (
+            <button
+              key={y}
+              type="button"
+              aria-pressed={rateYear === y}
+              onClick={() => setRateYear(y)}
+              className={`rounded-full border px-3 py-1 text-xs font-medium ${rateYear === y ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-text-primary)]" : "border-[var(--color-border)] text-[var(--color-text-secondary)]"}`}
+            >
+              {y}년
+            </button>
+          ))}
+        </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-4">
           <NumField label={mode === "year" ? "세전 연봉" : "세전 월급"} unit="만원" value={amount} onChange={setAmount} min={100} max={1_000_000} hint={mode === "year" ? "상여금을 포함한 연 총액입니다." : "비과세 수당을 포함한 월 총액입니다."} />
           <NumField label="월 비과세 식대" unit="만원" value={meal} onChange={(v) => setMeal(Math.min(20, v))} max={20} hint="식대 비과세 한도는 월 20만 원입니다." />
           <NumField label="부양가족(본인 포함)" unit="명" value={headcount} onChange={(v) => setHeadcount(Math.max(1, Math.round(v)))} min={1} max={10} />
-          <NumField label="8~20세 자녀" unit="명" value={children} onChange={(v) => setChildren(Math.round(v))} max={8} />
+          <NumField label={rateYear === 2027 ? "10~20세 자녀" : "9~20세 자녀"} hint="자녀세액공제 대상 연령입니다. 2017년생은 13세부터 대상입니다." unit="명" value={children} onChange={(v) => setChildren(Math.round(v))} max={8} />
         </div>
       </div>
 
@@ -203,7 +224,7 @@ export function NetSalaryTool() {
       </section>
 
       <p className="text-xs text-[var(--color-text-secondary)]">
-        {PAYROLL_RATES.asOf} 기준 요율(국민연금 근로자 {PAYROLL_RATES.pensionPct}%·기준소득월액 {PAYROLL_RATES.pensionFloor / MAN}만~{PAYROLL_RATES.pensionCap / MAN}만 원, 건강보험 {PAYROLL_RATES.healthPct}%, 장기요양 건강보험료의 {PAYROLL_RATES.ltcOfHealthPct}%, 고용보험 {PAYROLL_RATES.employmentPct}%)을 쓴 근사값입니다. 소득세는 연말정산 구조로 한 해 세액을 구해 12로 나눈 값이라 회사가 원천징수하는 금액과 다를 수 있습니다. 특별공제·카드공제·퇴직금·상여 시기는 반영하지 않았습니다.
+        {rates.asOf} 확인 기준 {rates.year}년 요율(국민연금 근로자 {rates.pensionPct}%·기준소득월액 {rates.pensionFloor / MAN}만~{rates.pensionCap / MAN}만 원, 건강보험 {rates.healthPct}%, 장기요양 건강보험료의 {rates.ltcOfHealthPct}%, 고용보험 {rates.employmentPct}%)을 쓴 근사값입니다. 2027년 고용보험 요율은 공식 발표를 확인하지 못해 현행 0.9%를 유지했고, 2027년 선택 시에도 소득세 계산 구조는 2026년 기준 그대로입니다. 소득세는 연말정산 구조로 한 해 세액을 구해 12로 나눈 값이라 회사가 원천징수하는 금액과 다를 수 있습니다. 특별공제·카드공제·퇴직금·상여 시기는 반영하지 않았습니다.
       </p>
     </div>
   );

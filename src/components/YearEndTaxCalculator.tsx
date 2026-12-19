@@ -355,7 +355,7 @@ export function YearEndTaxCalculator() {
           <NumberField label="20세 이하 자녀 수" value={form.childrenUnder20} unit="명" onChange={(v) => set("childrenUnder20", v ?? 0)} />
           <NumberField
             label="자녀세액공제 대상 자녀 수"
-            hint="연령 요건은 해당 연도 기준을 홈택스에서 확인하세요."
+            hint="2026년분은 9세 이상 20세 이하(2017년생은 13세부터)입니다. 연령 하한은 매년 1세씩 올라 2030년분부터 13세입니다."
             value={form.childTaxCreditCount}
             unit="명"
             onChange={(v) => set("childTaxCreditCount", v ?? 0)}

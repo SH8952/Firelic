@@ -7,10 +7,18 @@ import { fmtMan } from "@/lib/tools";
 import { LIMIT_OPTIONS, STRESS_OPTIONS, annualPayment, dsrPct, dtiPct, existingAnnual, maxNewLoan, type ExistingLoan, type RepayMethod } from "@/lib/dsr";
 
 type Kind = "mortgage" | "credit";
-const KIND_PRESET: Record<Kind, { label: string; years: number; method: RepayMethod; rate: number }> = {
-  mortgage: { label: "주택담보대출", years: 30, method: "equal", rate: 4.2 },
-  credit: { label: "신용대출", years: 5, method: "bullet", rate: 5.5 },
+const KIND_PRESET: Record<Kind, { label: string; years: number; method: RepayMethod; rate: number; stress: "metro" | "full" }> = {
+  mortgage: { label: "주택담보대출", years: 30, method: "equal", rate: 4.2, stress: "metro" },
+  credit: { label: "신용대출", years: 5, method: "bullet", rate: 5.5, stress: "full" },
 };
+
+// 한도 비교표에 보여 줄 스트레스 금리 단계(금융위원회 3단계 스트레스 DSR 기준, 2026-12-19 확인)
+const STRESS_ROWS: { s: number; label: string }[] = [
+  { s: 0, label: "가산 없음" },
+  { s: 0.75, label: "가산 0.75% (비수도권 주담대 특례)" },
+  { s: 1.5, label: "가산 1.5% (그 밖의 대출 하한)" },
+  { s: 3, label: "가산 3.0% (수도권·규제지역 주담대)" },
+];
 
 function money(v: number): string {
   if (!Number.isFinite(v)) return "-";
@@ -39,7 +47,7 @@ export function DsrTool() {
   const [years, setYears] = useState(30);
   const [method, setMethod] = useState<RepayMethod>("equal");
   const [limit, setLimit] = useState<number>(40);
-  const [stressKey, setStressKey] = useState<(typeof STRESS_OPTIONS)[number]["key"]>("full");
+  const [stressKey, setStressKey] = useState<(typeof STRESS_OPTIONS)[number]["key"]>("metro");
   const [customStress, setCustomStress] = useState(1);
   const [loans, setLoans] = useState<ExistingLoan[]>([]);
 
@@ -51,7 +59,7 @@ export function DsrTool() {
     const n = parseBoundedNumber(p.get("n"), 0, 10_000_000);
     const k = parseNumberChoice(p.get("k"), [0, 1]);
     const r = parseBoundedNumber(p.get("r"), 0, 30);
-    const s = parseNumberChoice(p.get("s"), [0, 1, 2]);
+    const s = parseNumberChoice(p.get("s"), [0, 1, 2, 3]);
     /* eslint-disable react-hooks/set-state-in-effect */
     if (i !== null) setIncome(i);
     if (n !== null) setAmount(n);
@@ -72,6 +80,8 @@ export function DsrTool() {
     setYears(KIND_PRESET[k].years);
     setMethod(KIND_PRESET[k].method);
     setRate(KIND_PRESET[k].rate);
+    // 사용자가 직접 고른 값(적용 안 함·0.75%·직접 입력)은 건드리지 않고, 기본 두 단계만 대출 종류에 맞춘다.
+    setStressKey((cur) => (cur === "metro" || cur === "full" ? KIND_PRESET[k].stress : cur));
   };
 
   const stress = stressKey === "custom" ? Math.min(5, Math.max(0, customStress)) : (STRESS_OPTIONS.find((s) => s.key === stressKey)?.rate ?? 0);
@@ -166,12 +176,12 @@ export function DsrTool() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <tbody className="text-[var(--color-text-primary)]">
-                {[0, 0.75, 1.5].map((s) => {
+                {STRESS_ROWS.map(({ s, label }) => {
                   const m = maxNewLoan(room, rate + s, years, method);
                   const base = maxNewLoan(room, rate, years, method);
                   return (
                     <tr key={s} className="border-t border-[var(--color-border)] first:border-t-0">
-                      <td className="py-2 text-[var(--color-text-secondary)]">{s === 0 ? "가산 없음" : `가산 ${s}%`}</td>
+                      <td className="py-2 text-[var(--color-text-secondary)]">{label}</td>
                       <td className="py-2 text-right font-semibold">{money(m)}</td>
                       <td className="py-2 text-right text-xs text-[var(--color-text-secondary)]">{s === 0 ? "" : `${money(m - base)}`}</td>
                     </tr>
@@ -223,7 +233,7 @@ export function DsrTool() {
       ) : null}
 
       <p className="text-xs text-[var(--color-text-secondary)]">
-        참고용 추정입니다. 스트레스 금리 값은 금융위원회 안내(2025년 7월 시행 3단계, 수도권 주택담보대출 1.5%)를 기준으로 한 선택지이며, 지역·대출 종류·금리 유형에 따라 다르고 이후 바뀔 수 있습니다. 실제 심사는 금융회사의 만기 산정, 마이너스통장 한도, 소득 인정 방식에 따라 달라지므로 대출 상담에서 확인하세요.
+        참고용 추정입니다. 스트레스 금리 선택지는 금융위원회 안내(2026년 12월 19일 확인: 3단계 스트레스 DSR, 수도권·규제지역 주택담보대출 하한 3.0%, 그 밖의 대출 1.5~3.0%, 비수도권 주택담보대출은 산정값의 50%를 2026년 12월 31일까지 적용)를 기준으로 하며, 스트레스 금리는 연 2회(6월·12월) 다시 산정되고 지역·대출 종류·금리 유형에 따라 달라 이후 바뀔 수 있습니다. 실제 심사는 금융회사의 만기 산정, 마이너스통장 한도, 소득 인정 방식에 따라 달라지므로 대출 상담에서 확인하세요.
       </p>
     </div>
   );
