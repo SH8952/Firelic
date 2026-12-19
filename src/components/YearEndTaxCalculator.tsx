@@ -22,6 +22,8 @@ type Form = {
   medicalLimited: number;
   educationSelf: number;
   educationChildren: number;
+  educationUniversity: number;
+  universityCount: number;
   rent: number;
 };
 
@@ -42,6 +44,8 @@ const EMPTY: Form = {
   medicalLimited: 0,
   educationSelf: 0,
   educationChildren: 0,
+  educationUniversity: 0,
+  universityCount: 0,
   rent: 0,
 };
 
@@ -100,6 +104,8 @@ function toInput(f: Form): YearEndInput {
     medicalLimited: f.medicalLimited * MAN,
     educationSelf: f.educationSelf * MAN,
     educationChildren: f.educationChildren * MAN,
+    educationUniversity: f.educationUniversity * MAN,
+    universityCount: f.universityCount,
     rent: f.rent * MAN,
   };
 }
@@ -271,10 +277,14 @@ export function YearEndTaxCalculator() {
         b.childrenUnder20 = input.childrenUnder20;
         b.childTaxCreditCount = input.childTaxCreditCount;
         b.educationChildren = input.educationChildren;
+        b.educationUniversity = input.educationUniversity;
+        b.universityCount = input.universityCount;
         a.headcount = 1;
         a.childrenUnder20 = 0;
         a.childTaxCreditCount = 0;
         a.educationChildren = 0;
+        a.educationUniversity = 0;
+        a.universityCount = 0;
       }
       if (o.medical === "B") {
         b.medicalNoLimit = input.medicalNoLimit;
@@ -299,7 +309,7 @@ export function YearEndTaxCalculator() {
     }
     if (remainPension > 0) list.push(["pension-savings-irp-december-deposit-refund", "연금저축·IRP 12월 납입 환급표"]);
     if (form.rent === 0 || r.creditRent > 0) list.push(["monthly-rent-tax-credit-requirements-refund", "월세 세액공제 조건과 환급액"]);
-    if (form.medicalNoLimit + form.medicalLimited > 0 || form.educationSelf + form.educationChildren > 0) {
+    if (form.medicalNoLimit + form.medicalLimited > 0 || form.educationSelf + form.educationChildren + form.educationUniversity > 0) {
       list.push(["medical-education-donation-year-end-tax-checklist", "의료비·교육비 공제 체크리스트"]);
     }
     if (couple || form.headcount > 1) list.push(["dual-income-dependents-year-end-tax-allocation", "맞벌이·부양가족 공제 배분"]);
@@ -386,7 +396,9 @@ export function YearEndTaxCalculator() {
           <NumberField label="의료비 (본인·65세 이상·장애인·6세 이하)" hint="한도 없음 그룹" value={form.medicalNoLimit} onChange={(v) => set("medicalNoLimit", v ?? 0)} />
           <NumberField label="의료비 (그 밖의 부양가족)" hint="연 700만 원까지 인정" value={form.medicalLimited} onChange={(v) => set("medicalLimited", v ?? 0)} />
           <NumberField label="본인 교육비" value={form.educationSelf} onChange={(v) => set("educationSelf", v ?? 0)} />
-          <NumberField label="자녀 교육비 (미취학~고교)" hint="자녀 1인당 300만 원 한도" value={form.educationChildren} onChange={(v) => set("educationChildren", v ?? 0)} />
+          <NumberField label="자녀 교육비 (미취학~고교)" hint="자녀 1인당 300만 원 한도. 9세 미만·초등 2학년 이하 자녀의 예체능 학원비(주 1회 이상 월단위)도 여기에 포함합니다." value={form.educationChildren} onChange={(v) => set("educationChildren", v ?? 0)} />
+          <NumberField label="대학생 자녀 수" hint="기본공제 대상인 대학생 자녀(2026 귀속부터 자녀 소득요건 폐지)" value={form.universityCount} unit="명" onChange={(v) => set("universityCount", Math.min(Math.max(Math.round(v ?? 0), 0), 10))} />
+          <NumberField label="대학생 자녀 교육비 (등록금)" hint="대학생 1인당 900만 원 한도, 15% 공제" value={form.educationUniversity} onChange={(v) => set("educationUniversity", v ?? 0)} />
           <NumberField label="월세 (연간 총액)" hint="총급여 8천만 원 이하 무주택 세대주 등" value={form.rent} onChange={(v) => set("rent", v ?? 0)} />
         </Section>
 
@@ -559,7 +571,7 @@ export function YearEndTaxCalculator() {
         </div>
 
         <p className="text-xs leading-6 text-[var(--color-text-secondary)]">
-          2026년 귀속(2027년 초 정산) 현행 기준의 참고용 추정치입니다. 인적 추가공제, 기부금, 주택청약·주택자금, 대학생 자녀 교육비, 난임시술비 구분, 도서·공연·체육시설 우대 공제, 각종 감면은 반영하지 않으며 4대보험료와 기납부세액은 입력하지 않으면 추정합니다. 실제 결과는 회사 정산과 홈택스 연말정산 미리보기로 확인하세요.
+          2026년 귀속(2027년 초 정산) 현행 기준의 참고용 추정치입니다. 인적 추가공제, 기부금, 주택청약·주택자금, 난임시술비 구분, 도서·공연·체육시설 우대 공제, 각종 감면은 반영하지 않으며 4대보험료와 기납부세액은 입력하지 않으면 추정합니다. 실제 결과는 회사 정산과 홈택스 연말정산 미리보기로 확인하세요.
         </p>
       </div>
     </div>

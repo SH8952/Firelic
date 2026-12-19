@@ -29,6 +29,8 @@ export function NetSalaryTool() {
   const [mode, setMode] = useState<"year" | "month">("year");
   const [amount, setAmount] = useState(5000);
   const [meal, setMeal] = useState(20);
+  const [kids6, setKids6] = useState(0);
+  const [childcare, setChildcare] = useState(0);
   const [headcount, setHeadcount] = useState(1);
   const [children, setChildren] = useState(0);
   const [saveRate, setSaveRate] = useState(30);
@@ -62,7 +64,9 @@ export function NetSalaryTool() {
   }, []);
 
   const monthlyGross = Math.round((mode === "year" ? amount / 12 : amount) * MAN);
-  const nonTaxable = Math.min(meal, 20) * MAN;
+  // 보육수당 비과세: 6세 이하 자녀 1인당 월 20만 원(2026 귀속부터 근로자 1인당 → 자녀 1인당). 식대 비과세와 합산한다.
+  const childcareFree = Math.min(Math.max(childcare, 0), Math.max(0, Math.round(kids6)) * 20);
+  const nonTaxable = (Math.min(meal, 20) + childcareFree) * MAN;
   const calc = (g: number) => calcPayroll({ monthlyGross: g, monthlyNonTaxable: nonTaxable, headcount, children, rates });
   const r = calc(monthlyGross);
   const annualGrossMan = (monthlyGross * 12) / MAN;
@@ -125,6 +129,10 @@ export function NetSalaryTool() {
           <NumField label="월 비과세 식대" unit="만원" value={meal} onChange={(v) => setMeal(Math.min(20, v))} max={20} hint="식대 비과세 한도는 월 20만 원입니다." />
           <NumField label="부양가족(본인 포함)" unit="명" value={headcount} onChange={(v) => setHeadcount(Math.max(1, Math.round(v)))} min={1} max={10} />
           <NumField label={rateYear === 2027 ? "10~20세 자녀" : "9~20세 자녀"} hint="자녀세액공제 대상 연령입니다. 2017년생은 13세부터 대상입니다." unit="명" value={children} onChange={(v) => setChildren(Math.round(v))} max={8} />
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-4">
+          <NumField label="6세 이하 자녀" unit="명" value={kids6} onChange={(v) => setKids6(Math.min(10, Math.max(0, Math.round(v))))} max={10} hint="보육수당 비과세 대상 자녀 수입니다." />
+          <NumField label="월 보육수당(회사 지급)" unit="만원" value={childcare} onChange={(v) => setChildcare(Math.max(0, v))} max={200} hint="자녀 1인당 월 20만 원까지 비과세입니다(2026 귀속부터). 월급에 포함된 금액을 넣으세요." />
         </div>
       </div>
 

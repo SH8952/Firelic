@@ -5,7 +5,7 @@
  * 반영: 근로소득공제, 기본공제(150만 원/인), 4대보험료 소득공제(추정 가능),
  * 신용카드 등 소득공제, 소득세 누진세율, 근로소득세액공제, 자녀세액공제,
  * 연금계좌, 보장성보험료, 의료비, 교육비, 월세, 표준세액공제(13만 원).
- * 미반영: 인적 추가공제, 기부금, 주택청약·주택자금, 대학생 자녀 교육비, 난임시술비 구분,
+ * 미반영: 인적 추가공제, 기부금, 주택청약·주택자금, 난임시술비 구분,
  *        도서·공연·체육시설 우대 공제, 각종 세액감면.
  */
 
@@ -38,6 +38,10 @@ export type YearEndInput = {
   educationChildren: number;
   /** 연간 월세 총액 */
   rent: number;
+  /** 대학생 자녀 등록금 등(2026 귀속부터 자녀 소득요건 폐지). 대학생 1인당 900만 원 한도, 공제율 15% */
+  educationUniversity?: number;
+  /** 대학생 자녀 수(한도 계산용) */
+  universityCount?: number;
 };
 
 export type YearEndResult = {
@@ -204,7 +208,9 @@ export function calcYearEnd(input: YearEndInput): YearEndResult {
 
   const kids = Math.max(0, Math.floor(input.childrenUnder20));
   const eduChildren = Math.min(Math.max(input.educationChildren, 0), kids * 300 * MAN);
-  const creditEducation = (Math.max(input.educationSelf, 0) + eduChildren) * 0.15;
+  const uniCount = Math.max(0, Math.floor(input.universityCount ?? 0));
+  const eduUniversity = Math.min(Math.max(input.educationUniversity ?? 0, 0), uniCount * 900 * MAN);
+  const creditEducation = (Math.max(input.educationSelf, 0) + eduChildren + eduUniversity) * 0.15;
 
   const special = creditInsurance + creditMedical + creditEducation;
 
