@@ -1,3 +1,10 @@
+## 2026-12-22 — 봇 카운터를 서버 집계로 전환(ExifLens·FlyDroneMap 방식 이식) + googleother 보강
+- 배경: 푸터 봇 수는 페이지 JS를 실행하는 봇만 잡아 대부분의 봇 방문이 빠졌다. ExifLens(12/19)·FlyDroneMap(12/21)에서 검증된 서버 측 집계를 firelic에 적용(사용자 승인). 12/20 Vercel 기준 봇 요청 약 559건/일, Redis 추가 명령은 최대 하루 약 1,100개 예상.
+- 변경: `src/lib/bot-detect.ts` 신설(공용 판별 정규식, googleother·seranking·exauser 등 포함), `src/lib/visitor-counter.ts`에 `recordBotPageHit()` 추가, `src/middleware.ts`에 봇 분기(언어 접두사 페이지·정적 파일 제외, 로컬 제외, `event.waitUntil`) + matcher 봇 항목 추가(ko|en|ja|es), `src/app/api/visitor-count/route.ts`는 정규식을 공용 파일로 옮기고 봇의 중복 증가를 제거.
+- 검증: `tsc --noEmit` 오류 0, 봇/사람 UA 샘플로 판별 정규식과 matcher 정규식 일치 확인(DaumApps 사용자는 봇 아님). 클라우드 환경이라 `next dev` 실행은 불가했으므로 localhost 화면 확인은 사용자 몫.
+- 주의: matcher의 봇 이름 목록은 `bot-detect.ts`와 수동으로 맞춰야 함. 언어 추가 시 middleware.ts의 (ko|en|ja|es) 위치와 `LOCALE_PAGE_PATH`도 함께 수정. 작업 폴더의 `.gitignore` 변경은 사용자 것이라 이번 커밋에 포함하지 않음.
+- 롤백: `git revert <이번 커밋>`. 백업: `_backups/botcounter_*_사전`.
+
 ## 2026-12-19 (추가149) — 연말정산 대학생 자녀 교육비·예체능 학원비 안내, 월급 실수령액 보육수당 비과세 입력 추가
 
 - 근거: 국세청 2026 귀속 연말정산 보도자료(2026.12.16) — 대학생 등록금 1인당 900만 원 한도 15%(자녀 소득요건 폐지), 9세 미만·초2 이하 예체능 학원비 교육비 공제 추가, 보육수당 비과세 자녀 1인당 월 20만 원.
